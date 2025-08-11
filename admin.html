@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>訂單後台管理</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+
+  h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 30px;
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  /* 隱藏API設定區域 */
+  .config {
+    display: none;
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    border: 1px solid #e9ecef;
+  }
+
+  .config label {
+    font-weight: 600;
+    color: #495057;
+    margin-right: 10px;
+  }
+
+  .config input {
+    padding: 8px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    margin-right: 10px;
+    width: 300px;
+    font-size: 14px;
+  }
+
+  .config button {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-right: 10px;
+    transition: background 0.3s;
+  }
+
+  .config button:hover {
+    background: #0056b3;
+  }
+
+  #toggleConfigBtn {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-bottom: 10px;
+    transition: background 0.3s;
+  }
+
+  #toggleConfigBtn:hover {
+    background: #545b62;
+  }
+
+  .status {
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    font-size: 16px;
+    text-align: center;
+  }
+
+  .status.connected {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+  }
+
+  .status.disconnected {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+  }
+
+  .refresh-info {
+    text-align: center;
+    color: #666;
+    margin-bottom: 25px;
+    font-size: 14px;
+    padding: 10px;
+    background: #e9ecef;
+    border-radius: 5px;
+  }
+
+  .timezone-info {
+    text-align: center;
+    color: #28a745;
+    margin-bottom: 15px;
+    font-size: 14px;
+    padding: 8px;
+    background: #d4edda;
+    border-radius: 5px;
+    border: 1px solid #c3e6cb;
+  }
+
+  .daily-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #e3f2fd;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 1px solid #bbdefb;
+  }
+
+  .daily-stats .stat-item {
+    text-align: center;
+    color: #1976d2;
+  }
+
+  .daily-stats .stat-number {
+    font-size: 24px;
+    font-weight: bold;
+    display: block;
+  }
+
+  .daily-stats .stat-label {
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  .order-row {
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .order-row.completed {
+    background-color: #f8f9fa !important;
+    opacity: 0.6;
+    color: #6c757d;
+  }
+
+  .order-row.completed:hover {
+    background-color: #e9ecef !important;
+  }
+
+  .order-row.completed .table-number {
+    background: #6c757d;
+  }
+
+  .order-row:not(.completed):hover {
+    background: #f0f8ff !important;
+  }
+
+  .daily-order-number {
+    background: #28a745;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 12px;
+    margin-left: 8px;
+    display: inline-block;
+    min-width: 24px;
+    text-align: center;
+  }
+
+  .completed .daily-order-number {
+    background: #6c757d;
+  }
+
+  .status-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .status-filter {
+    padding: 8px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    background: white;
+    font-size: 14px;
+  }
+
+  .clear-completed-btn {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.3s;
+  }
+
+  .clear-completed-btn:hover {
+    background: #c82333;
+  }
+
+  .order-status {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-left: 8px;
+  }
+
+  .order-status.completed {
+    background: #28a745;
+    color: white;
+  }
+
+  .order-status.pending {
+    background: #ffc107;
+    color: #212529;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+
+  th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 18px 15px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 16px;
+  }
+
+  td {
+    padding: 15px;
+    border-bottom: 1px solid #e9ecef;
+    vertical-align: top;
+  }
+
+  tr:hover {
+    background: #f8f9fa;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .loading {
+    text-align: center;
+    color: #666;
+    font-style: italic;
+    padding: 40px !important;
+  }
+
+  .table-number {
+    background: #007bff;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    display: inline-block;
+    min-width: 60px;
+    text-align: center;
+  }
+
+  .order-items {
+    line-height: 1.6;
+  }
+
+  .order-items div {
+    margin-bottom: 5px;
+    padding: 5px 10px;
+    background: #f8f9ff;
+    border-left: 3px solid #667eea;
+    border-radius: 3px;
+  }
+
+  .order-time {
+    color: #666;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .error {
+    background: #f8d7da;
+    color: #721c24;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    border: 1px solid #f5c6cb;
+    text-align: center;
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      padding: 20px 15px;
+    }
+    
+    h1 {
+      font-size: 24px;
+    }
+    
+    .config input {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    
+    table {
+      font-size: 14px;
+    }
+    
+    th, td {
+      padding: 10px 8px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>📦 訂單列表（自動刷新）</h1>
+
+<!-- API 設定區域 - 預設隱藏 -->
+<button id="toggleConfigBtn" onclick="toggleConfig()">🔧 開發者設定</button>
+<div class="config" id="configSection">
+<label>API 網址：</label>
+<input type="text" id="apiUrl" placeholder="例如：http://localhost:3000/api/orders" value="http://localhost:3000/api/orders" />
+<button onclick="updateApiUrl()">更新 API</button>
+<button onclick="reloadOrders()">手動重新載入</button>
+</div>
+
+<!-- 時區資訊 -->
+<div class="timezone-info">
+ 🕐 系統時區：台灣時間 (UTC+8) | 當前時間：<span id="currentTime">載入中...</span>
+</div>
+
+<!-- 每日統計 -->
+<div class="daily-stats">
+  <div class="stat-item">
+    <span class="stat-number" id="totalOrdersToday">0</span>
+    <div class="stat-label">今日總訂單</div>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number" id="completedOrdersToday">0</span>
+    <div class="stat-label">已完成</div>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number" id="pendingOrdersToday">0</span>
+    <div class="stat-label">待處理</div>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number" id="totalRevenueToday">$0</span>
+    <div class="stat-label">今日營業額</div>
+  </div>
+</div>
+
+<!-- 狀態控制 -->
+<div class="status-controls">
+  <label>顯示：</label>
+  <select id="statusFilter" class="status-filter" onchange="filterOrders()">
+    <option value="all">所有訂單</option>
+    <option value="pending">待處理</option>
+    <option value="completed">已完成</option>
+  </select>
+  <button class="clear-completed-btn" onclick="clearCompletedOrders()" style="display: none;" id="clearCompletedBtn">清除已完成訂單顯示</button>
+</div>
+
+<!-- 連線狀態 -->
+<div id="connectionStatus" class="status disconnected">
+ 🔴 正在初始化...
+</div>
+
+<!-- 自動刷新資訊 -->
+<div class="refresh-info">
+ 每 10 秒自動更新一次 | 上次更新：<span id="lastUpdate">尚未更新</span>
+</div>
+
+<!-- 訂單表格 -->
+<table id="orderTable">
+<thead>
+<tr>
+<th>桌號</th>
+<th>品項</th>
+<th>時間</th>
+<th>金額</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td colspan="4" class="loading">正在載入訂單資料...</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<script>
+let autoRefreshInterval;
+let apiUrl = 'http://localhost:3000/api/orders';
+let currentTimeInterval;
+
+// 修正時間處理函數 - 確保正確轉換為台灣時間
+function formatTaiwanTime(dateString, options = {}) {
+  try {
+    let date;
+    
+    // 處理不同的時間格式
+    if (!dateString) {
+      date = new Date();
+    } else if (typeof dateString === 'string') {
+      // 如果時間字串沒有時區資訊，假設為 UTC 時間
+      if (!dateString.includes('Z') && !dateString.includes('+') && !dateString.includes('-')) {
+        date = new Date(dateString + 'Z'); // 加上 Z 表示 UTC 時間
+      } else {
+        date = new Date(dateString);
+      }
+    } else {
+      date = new Date(dateString);
+    }
+    
+    // 檢查日期是否有效
+    if (isNaN(date.getTime())) {
+      console.warn('Invalid date:', dateString);
+      return '時間格式錯誤';
+    }
+    
+    // 預設選項
+    const defaultOptions = {
+      timeZone: 'Asia/Taipei',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      ...options
+    };
+    
+    return date.toLocaleString('zh-TW', defaultOptions);
+  } catch (error) {
+    console.error('時間格式化錯誤:', error, dateString);
+    return '時間解析錯誤';
+  }
+}
+
+// 更新當前時間顯示
+function updateCurrentTime() {
+  const currentTimeElement = document.getElementById('currentTime');
+  if (currentTimeElement) {
+    currentTimeElement.textContent = formatTaiwanTime(new Date(), {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+  }
+}// 切換API設定區域的顯示/隱藏
+function toggleConfig() {
+  const configSection = document.getElementById('configSection');
+  const toggleBtn = document.getElementById('toggleConfigBtn');
+  
+  if (configSection.style.display === 'none' || configSection.style.display === '') {
+    configSection.style.display = 'block';
+    toggleBtn.textContent = '🔧 隱藏開發者設定';
+  } else {
+    configSection.style.display = 'none';
+    toggleBtn.textContent = '🔧 開發者設定';
+  }
+}
+
+// 更新API網址
+function updateApiUrl() {
+  const newUrl = document.getElementById('apiUrl').value.trim();
+  if (newUrl) {
+    apiUrl = newUrl;
+    updateConnectionStatus('🟡 正在連接新的API...', 'disconnected');
+    reloadOrders();
+  } else {
+    alert('請輸入有效的API網址');
+  }
+}
+
+// 更新連線狀態
+function updateConnectionStatus(message, className) {
+  const statusDiv = document.getElementById('connectionStatus');
+  statusDiv.textContent = message;
+  statusDiv.className = `status ${className}`;
+}
+
+// 更新最後更新時間
+function updateLastUpdateTime() {
+  document.getElementById('lastUpdate').textContent = formatTaiwanTime(new Date(), {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+}
+
+// 載入訂單資料
+async function loadOrders() {
+  try {
+    updateConnectionStatus('🟡 正在載入訂單...', 'disconnected');
+    
+    const response = await fetch(apiUrl);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+    
+    const orders = await response.json();
+    displayOrders(orders);
+    updateConnectionStatus(`🟢 已連接 (${orders.length} 筆訂單)`, 'connected');
+    updateLastUpdateTime();
+    
+  } catch (error) {
+    console.error('載入訂單失敗:', error);
+    updateConnectionStatus('🔴 連接失敗', 'disconnected');
+    displayError('載入訂單失敗：' + error.message);
+  }
+}
+
+// 顯示錯誤訊息
+function displayError(message) {
+  const tbody = document.querySelector('#orderTable tbody');
+  tbody.innerHTML = `
+    <tr>
+      <td colspan="4" class="error">
+        ❌ ${message}
+        <br>請檢查後端服務是否正常運行
+      </td>
+    </tr>
+  `;
+}
+
+// 顯示訂單資料
+function displayOrders(orders) {
+  const tbody = document.querySelector('#orderTable tbody');
+  
+  if (!orders || orders.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="4" class="loading">暫無訂單資料</td>
+      </tr>
+    `;
+    return;
+  }
+
+  const ordersHTML = orders.map(order => {
+    // 使用修正的時間格式化函數
+    const orderTime = formatTaiwanTime(order.created_at, {
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    // 處理桌號
+    const tableNumber = order.table_number || order.display_table_number || '未指定';
+    
+    // 處理訂單品項
+    let itemsHTML = '';
+    if (order.parsed_items && order.parsed_items.length > 0) {
+      itemsHTML = order.parsed_items.map(item => {
+        const customOptions = item.custom_options ? 
+          (typeof item.custom_options === 'string' ? 
+            JSON.parse(item.custom_options || '{}') : item.custom_options) : {};
+        
+const optionsText = Object.keys(customOptions).length > 0 
+    ? `(${Object.values(customOptions).join('｜')})`
+    : '';
+
+        
+        return `<div>${item.item_name || item.name}${optionsText} × ${item.quantity}</div>`;
+      }).join('');
+    } else if (order.items) {
+      // 嘗試解析items欄位
+      try {
+        const items = typeof order.items === 'string' ? JSON.parse(order.items) : order.items;
+        if (items && Array.isArray(items)) {
+          itemsHTML = items.map(item => {
+            const customOptions = item.custom_options ? 
+              (typeof item.custom_options === 'string' ? 
+                JSON.parse(item.custom_options || '{}') : item.custom_options) : {};
+            
+const optionsText = Object.keys(customOptions).length > 0 
+    ? `(${Object.values(customOptions).join('｜')})`
+    : '';
+
+            
+            return `<div>${item.item_name || item.name}${optionsText} × ${item.quantity}</div>`;
+          }).join('');
+        }
+      } catch (e) {
+        itemsHTML = '<div>訂單內容解析錯誤</div>';
+      }
+    }
+
+    return `
+      <tr>
+        <td><span class="table-number">${tableNumber}號桌</span></td>
+        <td>
+          <div class="order-items">
+            ${itemsHTML || '<div>無品項資料</div>'}
+          </div>
+        </td>
+        <td class="order-time">${orderTime}</td>
+        <td style="font-weight: bold; color: #e74c3c;">$${order.total_price}</td>
+      </tr>
+    `;
+  }).join('');
+
+  tbody.innerHTML = ordersHTML;
+}
+
+// 手動重新載入
+function reloadOrders() {
+  loadOrders();
+}
+
+// 開始自動刷新
+function startAutoRefresh() {
+  if (autoRefreshInterval) {
+    clearInterval(autoRefreshInterval);
+  }
+  autoRefreshInterval = setInterval(loadOrders, 10000); // 10秒刷新一次
+}
+
+// 開始當前時間更新
+function startCurrentTimeUpdate() {
+  updateCurrentTime(); // 立即更新一次
+  if (currentTimeInterval) {
+    clearInterval(currentTimeInterval);
+  }
+  currentTimeInterval = setInterval(updateCurrentTime, 1000); // 每秒更新一次
+}
+
+// 頁面載入完成後執行
+window.addEventListener('load', function() {
+  // 設定預設API網址
+  document.getElementById('apiUrl').value = apiUrl;
+  
+  // 開始顯示當前時間
+  startCurrentTimeUpdate();
+  
+  // 初始載入訂單
+  loadOrders();
+  
+  // 開始自動刷新
+  startAutoRefresh();
+  
+  // 確保API設定區域是隱藏的
+  document.getElementById('configSection').style.display = 'none';
+});
+
+// 頁面離開時清除定時器
+window.addEventListener('beforeunload', function() {
+  if (autoRefreshInterval) {
+    clearInterval(autoRefreshInterval);
+  }
+  if (currentTimeInterval) {
+    clearInterval(currentTimeInterval);
+  }
+});
+</script>
+</body>
+</html>
